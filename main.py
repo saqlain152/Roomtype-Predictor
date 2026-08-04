@@ -7,6 +7,10 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
+# Base directory setup to fix working directory issues on cloud servers
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.path.join(BASE_DIR, "room_type_prediction_model.pkl")
+
 app = FastAPI(
     title="Room Type Prediction API",
     version="1.0.0",
@@ -22,11 +26,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Load machine learning model
-model = joblib.load("room_type_prediction_model.pkl")
+# Load machine learning model with explicit path
+model = joblib.load(MODEL_PATH)
 
 # Serve root static assets (style.css, script.js)
-app.mount("/static", StaticFiles(directory="."), name="static")
+app.mount("/static", StaticFiles(directory=BASE_DIR), name="static")
 
 COLUMNS = [
     "neighbourhood_group",
@@ -56,18 +60,17 @@ class Features(BaseModel):
 
 @app.get("/")
 def home():
-    # Returns index.html when opening the Render URL
-    return FileResponse("index.html")
+    return FileResponse(os.path.join(BASE_DIR, "index.html"))
 
 
 @app.get("/style.css")
 def get_css():
-    return FileResponse("style.css")
+    return FileResponse(os.path.join(BASE_DIR, "style.css"))
 
 
 @app.get("/script.js")
 def get_js():
-    return FileResponse("script.js")
+    return FileResponse(os.path.join(BASE_DIR, "script.js"))
 
 
 @app.post("/predict")
