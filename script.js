@@ -34,7 +34,7 @@
   // origin as the API (recommended for production — avoids exposing the
   // backend URL and sidesteps CORS entirely).
   // ---------------------------------------------------------------------
-  const API_BASE_URL = "https://roomtype-predictor-2.onrender.com";
+  const API_BASE_URL = "";
 
   /* ---------------- Element refs ---------------- */
 
